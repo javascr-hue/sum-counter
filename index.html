@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sum Counter App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 30px;
+      max-width: 420px;
+      margin: auto;
+    }
+    input, button {
+      padding: 10px;
+      font-size: 16px;
+      margin-top: 10px;
+      width: 100%;
+    }
+    button {
+      cursor: pointer;
+    }
+    .add { background: #4caf50; color: white; border: none; }
+    .undo { background: #ff9800; color: white; border: none; }
+    .reset { background: #e53935; color: white; border: none; }
+    ul {
+      margin-top: 15px;
+      padding-left: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Sum Counter</h1>
+
+  <input type="number" id="numberInput" placeholder="Enter a number">
+
+  <button class="add" onclick="addNumber()">Add</button>
+  <button class="undo" onclick="undoLast()">Undo Last</button>
+  <button class="reset" onclick="resetAll()">Reset</button>
+
+  <h2>Total Sum: <span id="total">0</span></h2>
+
+  <h3>History</h3>
+  <ul id="history"></ul>
+
+  <script>
+    // Load history from storage
+    let history = JSON.parse(localStorage.getItem("history")) || [];
+
+    function updateUI() {
+      const total = history.reduce((a, b) => a + b, 0);
+      document.getElementById("total").innerText = total;
+
+      const list = document.getElementById("history");
+      list.innerHTML = "";
+      history.forEach((num, index) => {
+        const li = document.createElement("li");
+        li.textContent = `#${index + 1}: ${num}`;
+        list.appendChild(li);
+      });
+
+      localStorage.setItem("history", JSON.stringify(history));
+    }
+
+    function addNumber() {
+      const value = Number(document.getElementById("numberInput").value);
+      if (isNaN(value)) return;
+
+      history.push(value);
+      document.getElementById("numberInput").value = "";
+      updateUI();
+    }
+
+    function undoLast() {
+      if (history.length === 0) return;
+      history.pop();
+      updateUI();
+    }
+
+    function resetAll() {
+      if (!confirm("Reset sum and history?")) return;
+      history = [];
+      updateUI();
+    }
+
+    // Initial load
+    updateUI();
+  </script>
+
+</body>
+</html>
